@@ -88,15 +88,15 @@ Supply ~SOME url~ as ~base~ to resolve references against the document URL. The 
 
 * Dependencies and tests
 
-For MLton with Nix, keep ~sml-html/~ next to this checkout. Its Nix expression fetches Calendar and generates the HTML parser. Build the source tree and run the example with:
+With Nix flakes, no sibling checkouts are needed. The HTML flake supplies Calendar and the generated parser. Both libraries use the same locked nixpkgs.
 
 #+begin_src sh
-nix-build
-mlton -output example result/sml-microformats2/example.mlb
-./example
+nix build             # result contains sml-microformats2, sml-html and Calendar
+nix run .#example     # compile the example and print JSON
+nix develop           # shell with MLton and SML/NJ
 #+end_src
 
-Downstream Nix projects can use ~mf2 = import ../sml-microformats2 { inherit pkgs; };~. Pass ~html~ to override the default ~../sml-html~ package. The result contains the library and all of its dependencies as sibling directories.
+Use ~nix build --override-input html ../sml-html~ to test local HTML changes, or ~nix flake update html~ to update the pin. Downstream flakes can declare ~inputs.mf2.url = "github:DzmingLi/sml-microformats2";~ and use ~mf2.packages.${system}.default~ as the source tree.
 
 For manual builds and ~tests/run.sh~, keep ~sml-microformats2/~, ~sml-html/~ and [[https://github.com/DzmingLi/Calendar][~Calendar/~]] side by side. The HTML dependency must expose ~HTMLParser.parseStream~. The library definitions are [[file:microformats2-lib.cm][microformats2-lib.cm]] and [[file:microformats2-lib.mlb][microformats2-lib.mlb]]. For applications using HTML constructors, load ~html-lib~ as well, as shown in [[file:example.mlb][example.mlb]].
 

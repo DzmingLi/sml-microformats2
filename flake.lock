@@ -1,0 +1,66 @@
+{
+  "nodes": {
+    "calendar": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797611304,
+        "narHash": "sha256-OMhZX/4YcAoxYpvv8zlOHr1hok8sNMeb6a/MIC6T/SA=",
+        "owner": "DzmingLi",
+        "repo": "Calendar",
+        "rev": "cea72c52f014d0754f95fd01cdbf22d0f34e9cc9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "DzmingLi",
+        "repo": "Calendar",
+        "type": "github"
+      }
+    },
+    "html": {
+      "inputs": {
+        "calendar": "calendar",
+        "nixpkgs": "nixpkgs"
+      },
+      "locked": {
+        "lastModified": 1798601146,
+        "narHash": "sha256-mFlY79gGGwyZBjaCdfUMiIdrZZjv2KZhHf6KzmMdUZM=",
+        "owner": "DzmingLi",
+        "repo": "sml-html",
+        "rev": "597f9cbed81f345596ca76300a18f3f87f3da57d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "DzmingLi",
+        "repo": "sml-html",
+        "type": "github"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1797460341,
+        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "html": "html",
+        "nixpkgs": [
+          "html",
+          "nixpkgs"
+        ]
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}
