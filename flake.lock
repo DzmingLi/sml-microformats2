@@ -19,19 +19,42 @@
     "html": {
       "inputs": {
         "calendar": "calendar",
-        "nixpkgs": "nixpkgs"
+        "mlton-nix": "mlton-nix",
+        "nixpkgs": [
+          "html",
+          "mlton-nix",
+          "nixpkgs"
+        ]
       },
       "locked": {
-        "lastModified": 1798601146,
-        "narHash": "sha256-mFlY79gGGwyZBjaCdfUMiIdrZZjv2KZhHf6KzmMdUZM=",
+        "lastModified": 1798601569,
+        "narHash": "sha256-JSVEU35c7kF6pT9FnFhuNR73bLB9nARdPQ6RjCssgic=",
         "owner": "DzmingLi",
         "repo": "sml-html",
-        "rev": "597f9cbed81f345596ca76300a18f3f87f3da57d",
+        "rev": "756aec1ba17e71ca8e920af0ce27adfa35e6b31d",
         "type": "github"
       },
       "original": {
         "owner": "DzmingLi",
         "repo": "sml-html",
+        "type": "github"
+      }
+    },
+    "mlton-nix": {
+      "inputs": {
+        "nixpkgs": "nixpkgs"
+      },
+      "locked": {
+        "lastModified": 1798601552,
+        "narHash": "sha256-zC0O89HRK3eFib0T4Wi+DbLs1bppedCVYJG9rTzZ0/Q=",
+        "owner": "DzmingLi",
+        "repo": "mlton-nix",
+        "rev": "ffe5fbc841e1b56bdbe5fdb8747467f2e0b9f28c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "DzmingLi",
+        "repo": "mlton-nix",
         "type": "github"
       }
     },
@@ -54,6 +77,10 @@
     "root": {
       "inputs": {
         "html": "html",
+        "mlton-nix": [
+          "html",
+          "mlton-nix"
+        ],
         "nixpkgs": [
           "html",
           "nixpkgs"
