@@ -1,0 +1,16 @@
+local
+  $(SML_LIB)/basis/basis.mlb
+  ../sml-html/html-lib.mlb
+  microformats2.sml
+  url.sml
+  datetime.sml
+  microformats2-parser.sml
+  microformats2-print.sml
+in
+  signature MICROFORMATS2
+  signature MICROFORMATS2_PARSER
+  signature MICROFORMATS2_PRINT
+  structure Microformats2
+  structure Microformats2Parser
+  structure Microformats2Print
+end

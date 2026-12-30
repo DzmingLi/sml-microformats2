@@ -1,0 +1,111 @@
+#+TITLE: microformats2
+#+OPTIONS: ^:{}
+
+An independent Standard ML library for writing and reading [[https://microformats.org/wiki/microformats2][microformats2]] with [[https://github.com/DzmingLi/sml-html][sml-html]]. It reads HTML documents, extracts structured items and link relations, and writes JSON. All operations are local.
+
+* Write an entry
+
+Use ~Microformats2.classes~ wherever you would use ~HTMLAttrs.class~. Supply ordinary CSS classes in the same list. The compiler checks that an element receives a single ~class~ attribute.
+
+#+begin_src sml
+structure MF = Microformats2
+
+val review : HTML.default_flow =
+  let
+    open HTML HTMLAttrs
+    infix 6 %
+  in
+    ARTICLE (MF.classes [MF.hEntry],
+      [H1 (MF.classes [MF.pName], [TEXT "Reading Middlemarch"]),
+       A (MF.classes [MF.uUrl] % href "/reviews/one/", [TEXT "Permalink"]),
+       A (MF.classes [MF.pAuthor, MF.hCard, MF.CSS "byline"] % href "/lee/",
+          [TEXT "Lee"]),
+       A (MF.classes [MF.uReviewOf] % href "/books/middlemarch/",
+          [TEXT "Middlemarch"])])
+  end
+
+val markup = HTMLPrint.render review
+#+end_src
+
+A review is an ~h-entry~. Its ~u-url~ points to the entry, and ~u-review-of~ points to the work being reviewed. The [[file:example.sml][complete example]] adds a publication date and content.
+
+Use ~MF.H "recipe"~, ~MF.P "ingredient"~, ~MF.U "photo"~, ~MF.DT "start"~ or ~MF.E "description"~ to supply your own names. The constructors take the suffix. ~MF.VALUE~ and ~MF.VALUE_TITLE~ mark parts of a value. ~MF.toString~ and ~MF.classes~ raise ~MF.InvalidClass~ for unsupported names or a CSS token containing whitespace.
+
+* Read an entry
+
+#+begin_src sml
+val result = Microformats2Parser.fromStringAt "https://example.org/" markup
+
+val subject =
+  case result of
+    SOME {items=[entry], ...} => MF.first entry "review-of"
+  | _ => NONE
+(* SOME "https://example.org/books/middlemarch/" *)
+#+end_src
+
+Pass a complete type name to ~MF.hasType entry "h-entry"~. Property keys omit their prefix. ~MF.first~ returns the first textual value, while ~MF.values~ returns every value in document order.
+
+#+begin_src sml
+fun authorURL entry =
+  case MF.values entry "author" of
+    MF.NESTED {item, ...} :: _ => MF.first item "url"
+  | _ => NONE
+#+end_src
+
+| Input                                    | Entry point in ~Microformats2Parser~ |
+|------------------------------------------+--------------------------------------|
+| HTML string                              | ~fromString source~                  |
+| HTML string and document URL             | ~fromStringAt url source~            |
+| Open text stream                         | ~parseStream base input~             |
+| Checked ~HTML.html~                      | ~fromHTML base page~                 |
+| Checked ~HTML.default_flow~              | ~fromNode base node~                 |
+| One ~HTMLParser.parsetree~               | ~fromParseTree base tree~            |
+
+Supply ~SOME url~ as ~base~ to resolve references against the document URL. The first ~base~ element with an ~href~ takes precedence. Without an absolute base, relative references remain relative.
+
+~fromParseTree~ returns a document directly. The other readers return ~SOME document~ on success, including an empty document when there are no annotations. A lexical failure returns ~NONE~. ~parseStream~ reads a whole document to EOF and leaves the stream open. ~fromHTML~ and ~fromNode~ render with ~HTMLPrint~ before parsing. Use ~fromParseTree~ to reuse an existing parse.
+
+* Interpret the result
+
+~Microformats2.document~ has ~items~, ~rels~ and ~relUrls~. Each ~ITEM~ carries its types, optional ID, properties and child items. A nested root with a property class belongs to that property. A nested root without one appears in ~children~.
+
+| Constructor | Data                                                           |
+|-------------+----------------------------------------------------------------|
+| ~STRING~    | Text, URL or date string                                       |
+| ~IMAGE~     | Resolved image URL and alternative text, including empty alt   |
+| ~MARKUP~    | Plain text and serialized inner HTML                           |
+| ~NESTED~    | A nested item and its value in the parent property             |
+
+~Microformats2Print.toString doc~ returns JSON with the keys ~items~, ~rels~ and ~rel-urls~. ~Microformats2Print.output (out, doc)~ writes it to an open stream. Treat embedded HTML and URLs as untrusted if they came from an untrusted page. The library preserves markup and does no sanitization.
+
+* Scope
+
+- The parser implements ~h-*~, ~p-*~, ~u-*~, ~dt-*~ and ~e-*~, implied names, photos and URLs, the [[https://microformats.org/wiki/value-class-pattern][value class pattern]], nested items and link relations. It preserves repeated property occurrences.
+- Only microformats2 classes carry item and property semantics. Classic names such as ~vcard~, ~hentry~, ~fn~ and ~entry-title~ are ordinary CSS classes.
+- This library omits the separate ~h-review~ root. The parser ignores that token, and ~MF.H "review"~ is unsupported. It never guesses the URL of a reviewed work.
+- HTML input is parsed as a whole document with ~HTMLParser.parseStream~. It handles common omitted end tags. Malformed pages can yield a different tree in a browser. HTML comments are skipped.
+- URL resolution covers hierarchical references using [[https://www.rfc-editor.org/rfc/rfc3986#section-5.2][RFC 3986 section 5.2]]. It does not implement all browser URL normalization. Direct date attributes keep their spelling. Split dates and times are combined without timezone conversion.
+
+* Dependencies and tests
+
+For MLton with Nix, keep ~sml-html/~ next to this checkout. Its Nix expression fetches Calendar and generates the HTML parser. Build the source tree and run the example with:
+
+#+begin_src sh
+nix-build
+mlton -output example result/sml-microformats2/example.mlb
+./example
+#+end_src
+
+Downstream Nix projects can use ~mf2 = import ../sml-microformats2 { inherit pkgs; };~. Pass ~html~ to override the default ~../sml-html~ package. The result contains the library and all of its dependencies as sibling directories.
+
+For manual builds and ~tests/run.sh~, keep ~sml-microformats2/~, ~sml-html/~ and [[https://github.com/DzmingLi/Calendar][~Calendar/~]] side by side. The HTML dependency must expose ~HTMLParser.parseStream~. The library definitions are [[file:microformats2-lib.cm][microformats2-lib.cm]] and [[file:microformats2-lib.mlb][microformats2-lib.mlb]]. For applications using HTML constructors, load ~html-lib~ as well, as shown in [[file:example.mlb][example.mlb]].
+
+Run ~tests/run.sh~ for offline tests with the installed SML/NJ and MLton compilers. The suite exercises the public interfaces and checks that setting ~class~ twice fails to compile. To compare JSON against the [[https://github.com/microformats/tests/tree/d49f5d76d0395676274c9ff15f1a14091498d7d4/tests][microformats tests]], pass a local checkout to ~tests/run.sh /path/to/tests-repository~. This comparison uses Python 3.
+
+At revision ~d49f5d7~, 90 of the 97 v2 fixtures apply directly. The remaining seven expect an ~h-review~ root, including one nested in a product. The runner checks those separately for successful parsing and absence of that root. It does not run the classic or mixed-version suites.
+
+* References
+
+- [[https://microformats.org/wiki/microformats2-parsing][Microformats2 parsing algorithm]]
+- [[https://microformats.org/wiki/h-entry][h-entry]] and [[https://microformats.org/wiki/h-card][h-card]]
+- [[https://microformats.org/wiki/value-class-pattern][Value class pattern]]

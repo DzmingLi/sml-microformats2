@@ -1,0 +1,15 @@
+Library
+  signature MICROFORMATS2
+  signature MICROFORMATS2_PARSER
+  signature MICROFORMATS2_PRINT
+  structure Microformats2
+  structure Microformats2Parser
+  structure Microformats2Print
+is
+  $/basis.cm
+  ../sml-html/html-lib.cm
+  microformats2.sml
+  url.sml
+  datetime.sml
+  microformats2-parser.sml
+  microformats2-print.sml
